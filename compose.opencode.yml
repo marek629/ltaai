@@ -1,9 +1,10 @@
 x-common: &opencode
   volumes:
-    - .:/home/ubuntu/workspace:Z
-    - ${HOME}/${CLIDIR}:/root/${CLIDIR}:Z
-    - ${HOME}/.kiro:/root/.kiro:Z
-  working_dir: /home/ubuntu/workspace
+    - ${PROJECT_ROOT:-.}.:/home/bun/app:Z
+    - ${HOME}/.config/opencode:/root/.config/opencode:Z
+    - ${HOME}/.local/share/opencode:/root/.local/share/opencode:Z
+    - ${HOME}/.local/state/opencode:/root/.local/state/opencode:Z
+  working_dir: /home/bun/app
   stdin_open: true
   tty: true
   user: root
