@@ -2,7 +2,7 @@ name: Build and Push Container Image
 
 on:
   schedule:
-    - cron: "20 10 2 */2 *"
+    - cron: "20 10 2,20 * *"
   push:
     branches:
       - master
@@ -39,18 +39,28 @@ jobs:
             --username marek629 \
             --password-stdin
 
+      - name: Setup environment variables
+        run: |
+          echo BUILD_DATE=$(date +%Y%m%d) >> $GITHUB_ENV
+
       - name: Build image
         run: |
           podman build \
             --build-arg target=${{ matrix.target }} \
             --target kiro \
-            -t ghcr.io/marek629/kiro-cli:${{ matrix.target }} .
+            -t ghcr.io/marek629/kiro-cli-${{ matrix.target }}:latest \
+            -t ghcr.io/marek629/kiro-cli-${{ matrix.target }}:${{ env.BUILD_DATE }} \
+            .
           podman build \
             --build-arg target=${{ matrix.target }} \
             --target opencode \
-            -t ghcr.io/marek629/opencode:${{ matrix.target }} .
+            -t ghcr.io/marek629/opencode-${{ matrix.target }}:latest \
+            -t ghcr.io/marek629/opencode-${{ matrix.target }}:${{ env.BUILD_DATE }} \
+            .
 
       - name: Push image
         run: |
-          podman push ghcr.io/marek629/kiro-cli:${{ matrix.target }}
-          podman push ghcr.io/marek629/opencode:${{ matrix.target }}
+          podman push ghcr.io/marek629/kiro-cli-${{ matrix.target }}:latest
+          podman push ghcr.io/marek629/kiro-cli-${{ matrix.target }}:${{ env.BUILD_DATE }}
+          podman push ghcr.io/marek629/opencode-${{ matrix.target }}:latest
+          podman push ghcr.io/marek629/opencode-${{ matrix.target }}:${{ env.BUILD_DATE }}
